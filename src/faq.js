@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { prefersReducedMotion } from './motion';
 // import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 
@@ -136,44 +137,12 @@ const CERTIFICATES = [
     skills:['IA y ciencia de datos']
   },
   {
-    fileName: 'excel avanzado.pdf',
-    title: 'Excel Avanzado',
-    issuer: 'Microsoft Excel',
-    year: '2025',
-    description: 'Certificado en uso avanzado de Excel para análisis, fórmulas, tablas dinámicas y gestión eficiente de datos.',
-    skills: ['Excel', 'Fórmulas', 'Tablas dinámicas', 'Análisis de datos'],
-  },
-  {
-    fileName: 'introduccion excel.pdf',
-    title: 'Introducción a Excel',
-    issuer: 'Microsoft Excel',
-    year: '2025',
-    description: 'Certificado de introducción a Excel con enfoque en funciones básicas, organización de información y productividad.',
-    skills: ['Excel', 'Funciones básicas', 'Organización', 'Productividad'],
-  },
-  {
     fileName: 'data analisists datacamp.pdf',
     title: 'Data Analyst',
     issuer: 'DataCamp',
     year: '2025',
     description: 'Certificado de análisis de datos con énfasis en limpieza, manipulación, visualización e interpretación de información.',
     skills: ['Data Analysis', 'SQL', 'Python', 'Visualización de datos'],
-  },
-  {
-    title: 'Python',
-    issuer: 'freeCodeCamp',
-    year: '2026',
-    url: 'https://www.freecodecamp.org/certification/fcccc0a28fb-01da-4991-9e5b-3aa3005e6ff7/python-v9',
-    description: 'Certificación de freeCodeCamp en Python, cubriendo estructuras de datos, programación y proyectos prácticos.',
-    skills: ['Python', 'Automatización', 'Analítica', 'Programación'],
-  },
-  {
-    title: 'Responsive Web Design',
-    issuer: 'freeCodeCamp',
-    year: '2026',
-    url: 'https://www.freecodecamp.org/certification/fcccc0a28fb-01da-4991-9e5b-3aa3005e6ff7/responsive-web-design-v9',
-    description: 'Certificado de freeCodeCamp en Responsive Web Design, con énfasis en HTML, CSS y diseño adaptable.',
-    skills: ['HTML', 'CSS', 'Responsive', 'Accesibilidad'],
   },
 ];
 
@@ -227,6 +196,13 @@ function CertificateCarousel({ certificates }) {
  
   const navigate = (nextIndex, direction) => {
     if (isAnimating.current || nextIndex === current) return;
+
+    if (prefersReducedMotion()) {
+      setCurrent(nextIndex);
+      setDetailOpen(false);
+      return;
+    }
+
     isAnimating.current = true;
     setDetailOpen(false);
  
@@ -372,6 +348,7 @@ function CertificateCarousel({ certificates }) {
             key={i}
             type="button"
             aria-label={`Ir al certificado ${i + 1}`}
+            aria-current={i === current ? 'true' : undefined}
             onClick={() => goToDot(i)}
             className={`
               transition-all duration-200 rounded-full
@@ -391,7 +368,7 @@ function CertificateCarousel({ certificates }) {
 function TimelineItem({ item }) {
   return (
     <div className="flex gap-6 py-5 border-b border-white/10">
-      <span className="w-24 shrink-0 text-xs font-mono uppercase tracking-widest text-white/40 pt-1">
+      <span className="w-24 shrink-0 text-xs font-mono uppercase tracking-widest text-white/60 pt-1">
         {item.period}
       </span>
       <div>
@@ -408,7 +385,7 @@ function StudiesAndCertificates() {
   const mainRef = useRef(null);
  
   useEffect(() => {
-    if (!mainRef.current) return;
+    if (!mainRef.current || prefersReducedMotion()) return;
  
     const ctx = gsap.context(() => {
       gsap.from(mainRef.current.children, {
@@ -437,7 +414,7 @@ function StudiesAndCertificates() {
         </span>
         <h1 className="text-4xl md:text-5xl font-black mb-12">
           Mi formación{' '}
-          <span className="text-white/40 font-normal">y credenciales</span>
+          <span className="text-white/60 font-normal">y credenciales</span>
         </h1>
  
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">

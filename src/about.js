@@ -7,6 +7,7 @@ import {
   renderFire,
   fireColorsPalette,
 } from './funciones_about';
+import { prefersReducedMotion } from './motion';
 
 function About() {
   const mainRef = useRef(null);
@@ -14,7 +15,7 @@ function About() {
   const fireCanvasRef = useRef(null);
 
   useEffect(() => {
-    if (!mainRef.current || !missionRef.current) return;
+    if (!mainRef.current || !missionRef.current || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       gsap.from(mainRef.current.children, {
@@ -58,26 +59,53 @@ function About() {
       canvas.height = height;
 
       const firePixelsArray = createFireDataStructure(width, height);
-      let frames = 1000000;
       let animationFrameId = 0;
+      let isAnimating = false;
+      let isVisible = false;
+      let observer;
 
       function animate() {
-        frames -= 1;
-
+        if (!isVisible) {
+          isAnimating = false;
+          return;
+        }
         calculateFirePropagation(firePixelsArray, width, height);
         renderFire(ctx, firePixelsArray, fireColorsPalette, width, height);
-
-        if (frames > 0) {
-          animationFrameId = requestAnimationFrame(animate);
-        }
+        animationFrameId = requestAnimationFrame(animate);
       }
 
       createFireSource(firePixelsArray, width, height);
       calculateFirePropagation(firePixelsArray, width, height);
-      animate();
+      renderFire(ctx, firePixelsArray, fireColorsPalette, width, height);
+
+      if (prefersReducedMotion()) return undefined;
+
+      const startAnimation = () => {
+        if (isAnimating || !isVisible) return;
+        isAnimating = true;
+        animate();
+      };
+
+      const stopAnimation = () => {
+        isAnimating = false;
+        cancelAnimationFrame(animationFrameId);
+      };
+
+      if (typeof IntersectionObserver === 'undefined') {
+        isVisible = true;
+        startAnimation();
+      } else {
+        observer = new IntersectionObserver(([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) startAnimation();
+          else stopAnimation();
+        });
+        observer.observe(canvas);
+      }
 
       return () => {
-        cancelAnimationFrame(animationFrameId);
+        stopAnimation();
+        if (observer) observer.disconnect();
       };
     }, []);
 
@@ -85,14 +113,11 @@ function About() {
     <div id="about" className="relative min-h-screen w-full bg-black text-white flex items-center">
       {/* Fire Canvas - Esquina Superior Derecha del módulo About */}
       <div className="absolute top-4 right-4 z-20 flex items-center gap-3">
-        <a
-          href="#about03"
-          className="hidden md:inline-block bg-white/10 px-4 py-2 text-[0.75rem] uppercase tracking-[0.35em] text-white transition hover:bg-white/15"
-        >
+        <span className="hidden md:inline-block bg-white/10 px-4 py-2 text-[0.75rem] uppercase tracking-[0.35em] text-white">
           about03
-        </a>
+        </span>
         <div className="relative w-20 h-10 rounded-3xl overflow-hidden border border-orange-400/25 bg-black/80">
-          <canvas ref={fireCanvasRef} className="w-full h-full block" />
+          <canvas ref={fireCanvasRef} className="w-full h-full block" aria-hidden="true" />
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <span className="text-sm font-semibold text-white">2026</span>
           </div>
@@ -104,7 +129,7 @@ function About() {
           <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" /> Sobre mí
         </span>
         <h1 className="text-4xl md:text-5xl font-black mb-6">
-          Bryan Carreño <span className="text-white/40 font-normal">— Ingeniero en Informática</span>
+          Bryan Carreño <span className="text-white/60 font-normal">— Ingeniero en Informática</span>
         </h1>
         <p className="text-white/75 leading-relaxed mb-10 max-w-xl">
           Egresado de Ingeniería en Informática con fuerte orientación al orden, la planificación y el trabajo en equipo. Persona responsable, puntual y con gran capacidad para aprender procedimientos nuevos rápidamente. Mi formación técnica me permite manejar sistemas de ingreso de datos con facilidad, aportando precisión en el control de inventario y registro de información. Busco una oportunidad estable donde pueda demostrar mi compromiso y aportar valor desde el primer día.

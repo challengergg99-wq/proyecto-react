@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { prefersReducedMotion } from './motion';
 
 const PROJECTS = [
   {
@@ -40,27 +41,37 @@ const PROJECTS = [
   },
 ];
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, index }) {
   return (
     <a
       href={project.url}
       target="_blank"
       rel="noreferrer"
-      className="group flex flex-col justify-between gap-6 p-6 bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] hover:border-white/20 transition-colors"
+      aria-label={`${project.name} — abrir en GitHub`}
+      className="project-card group flex flex-col border border-white/10"
     >
-      <div>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-orange-400/90 font-mono">
+      <div className="project-grid relative h-32 overflow-hidden border-b border-white/10 bg-black/50">
+        <span className="absolute left-5 top-5 font-mono text-[10px] uppercase tracking-[0.25em] text-orange-400">
           {project.stack}
         </span>
-        <h3 className="mt-2 text-xl font-black text-white leading-tight group-hover:text-orange-400 transition-colors">
-          {project.name}
-        </h3>
-        <p className="mt-2 text-sm text-white/60 leading-relaxed">{project.description}</p>
+        <span className="absolute bottom-[-18px] right-4 text-7xl font-black text-white/[0.07]">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <span className="absolute bottom-5 left-5 h-px w-16 bg-orange-400/70" />
       </div>
-      <span className="text-xs font-semibold text-white/50 group-hover:text-white transition-colors inline-flex items-center gap-1">
-        Ver en GitHub
-        <span className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
-      </span>
+
+      <div className="flex flex-1 flex-col justify-between gap-6 p-6">
+        <div>
+          <h3 className="text-xl font-black text-white leading-tight group-hover:text-orange-400 transition-colors">
+            {project.name}
+          </h3>
+          <p className="mt-2 text-sm text-white/70 leading-relaxed">{project.description}</p>
+        </div>
+        <span className="text-xs font-semibold text-white/70 group-hover:text-white transition-colors inline-flex items-center gap-1">
+          Ver en GitHub
+          <span className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
+        </span>
+      </div>
     </a>
   );
 }
@@ -70,7 +81,7 @@ function Portfolio() {
   const missionRef = useRef(null);
 
   useEffect(() => {
-    if (!mainRef.current || !missionRef.current) return;
+    if (!mainRef.current || !missionRef.current || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       gsap.from(mainRef.current.children, {
@@ -110,15 +121,15 @@ function Portfolio() {
           <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" /> Proyectos
         </span>
         <h1 className="text-4xl md:text-5xl font-black mb-4">
-          Lo que <span className="text-white/40 font-normal">he construido</span>
+          Lo que <span className="text-white/60 font-normal">he construido</span>
         </h1>
         <p className="text-white/70 leading-relaxed mb-10 max-w-xl">
           Una selección de proyectos personales mientras aprendo y practico distintas tecnologías.
         </p>
 
         <div ref={missionRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {PROJECTS.map((project) => (
-            <ProjectCard key={project.name} project={project} />
+          {PROJECTS.map((project, index) => (
+            <ProjectCard key={project.name} project={project} index={index} />
           ))}
         </div>
       </main>

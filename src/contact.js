@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { prefersReducedMotion } from './motion';
 
 function Contact() {
   const mainRef = useRef(null);
 
   useEffect(() => {
-    if (!mainRef.current) return;
+    if (!mainRef.current || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       gsap.from(mainRef.current.children, {
@@ -36,7 +37,7 @@ function Contact() {
             href="mailto:bryanzxc2001@gmail.com"
             className="group flex flex-col gap-2 p-6 bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors"
           >
-            <span className="text-xs uppercase tracking-widest text-white/40 font-mono">Email</span>
+            <span className="text-xs uppercase tracking-widest text-white/60 font-mono">Email</span>
             <span className="text-sm font-semibold text-white break-all group-hover:text-orange-400 transition-colors">
               bryanzxc2001@gmail.com
             </span>
@@ -48,27 +49,25 @@ function Contact() {
             rel="noreferrer"
             className="group flex flex-col gap-2 p-6 bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors"
           >
-            <span className="text-xs uppercase tracking-widest text-white/40 font-mono">GitHub</span>
+            <span className="text-xs uppercase tracking-widest text-white/60 font-mono">GitHub</span>
             <span className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
               @challengergg99-wq
             </span>
           </a>
 
-          {/* TODO: reemplazar por tu URL real de LinkedIn */}
           <a
             href="https://www.linkedin.com/in/bryan-carre%C3%B1o-hidalgo-5a91123a3/"
             target="_blank"
             rel="noreferrer"
             className="group flex flex-col gap-2 p-6 bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors"
           >
-            <span className="text-xs uppercase tracking-widest text-white/40 font-mono">LinkedIn</span>
+            <span className="text-xs uppercase tracking-widest text-white/60 font-mono">LinkedIn</span>
             <span className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
               Conectemos
             </span>
           </a>
         </div>
 
-        {/* TODO: subir tu CV como /public/cv-bryan-carreno.pdf */}
         <a
           href="/cv-bryan-carreno.pdf"
           download
@@ -102,7 +101,7 @@ function Contact() {
                 aria-label="GitHub"
                 className="w-8 h-8 flex items-center justify-center border border-white/15 hover:bg-white/10 transition-colors"
               >
-                ⌥
+                GH
               </a>
               <a
                 href="https://www.linkedin.com/in/bryan-carre%C3%B1o-hidalgo-5a91123a3/"
@@ -133,7 +132,6 @@ function Contact() {
               <span>·</span>
               <span className="font-bold text-white">Ing. Informática</span>
               <span>·</span>
-              <span className="font-bold text-white">Domicilio: El molino 1638</span>
               <span>2026</span>
             </div>
           </div>

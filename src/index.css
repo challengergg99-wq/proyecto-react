@@ -1,6 +1,63 @@
 @import "tailwindcss";
 
+:root {
+  --accent: #fb923c;
+  --accent-soft: rgba(251, 146, 60, 0.16);
+  --ink: #050505;
+  --surface: #111111;
+  color-scheme: dark;
+}
 
+html {
+  scroll-behavior: smooth;
+  background: var(--ink);
+}
 
+body {
+  margin: 0;
+  background: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.project-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.project-card {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)),
+    var(--surface);
+  transition: transform 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.project-card:hover {
+  border-color: rgba(251, 146, 60, 0.55);
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
 
 
